@@ -20,7 +20,7 @@ class User(AbstractUser):
     username = None
 
     email = models.EmailField(unique=True, verbose_name="Email")
-    patronymic = models.CharField(max_length=50, blank=True, verbose_name="Отчество")
+    patronymic = models.CharField(max_length=50, blank=True, null=True, verbose_name="Отчество")
 
     objects = CustomUserManager()
 
