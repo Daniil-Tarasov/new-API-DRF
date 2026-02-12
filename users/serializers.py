@@ -1,4 +1,5 @@
-from rest_framework.serializers import ModelSerializer, CharField, ValidationError
+import bcrypt
+from rest_framework.serializers import ModelSerializer, CharField, ValidationError, Serializer, EmailField
 
 from users.models import User
 
@@ -31,3 +32,26 @@ class UserRegisterSerializer(ModelSerializer):
             **validated_data
         )
         return user
+
+
+class LoginSerializer(Serializer):
+    email = EmailField()
+    password = CharField(write_only=True)
+
+    def validate(self, attrs):
+        email = attrs.get('email')
+        password = attrs.get('password')
+
+        try:
+            user = User.objects.get(email=email)
+        except User.DoesNotExist:
+            raise ValidationError('Неверный email или пароль')
+
+        if not bcrypt.checkpw(password.encode('utf-8'), user.password.encode('utf-8')):
+            raise ValidationError('Неверный email или пароль')
+
+        if not user.is_active:
+            raise ValidationError('Аккаунт неактивен')
+
+        attrs['user'] = user
+        return attrs
